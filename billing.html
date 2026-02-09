@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Order & Billing - Restaurant Billing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1e40af;
+            --secondary-color: #64748b;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-light: #f8fafc;
+            --text-light: #f1f5f9;
+            --text-dark: #1e293b;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: "Inter", sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        .app-container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 260px;
+            background: var(--bg-card);
+            border-right: 1px solid var(--border-color);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sidebar-header .logo {
+            font-size: 48px;
+            margin-bottom: 8px;
+        }
+
+        .sidebar-header h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--text-light);
+        }
+
+        .sidebar-nav {
+            padding: 16px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            padding: 12px 16px;
+            margin-bottom: 8px;
+            color: var(--text-muted);
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item:hover {
+            background: var(--bg-dark);
+            color: var(--text-light);
+        }
+
+        .nav-item.active {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .nav-item .icon {
+            font-size: 20px;
+            margin-right: 12px;
+        }
+
+        .nav-item.logout {
+            color: var(--danger-color);
+            margin-top: 20px;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            background: var(--bg-dark);
+        }
+
+        .top-bar {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .top-bar h1 {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-light);
+            font-size: 24px;
+            cursor: pointer;
+            padding: 8px;
+        }
+
+        .user-info {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 24px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border-color);
+            margin-bottom: 24px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: var(--text-light);
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 32px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: var(--warning-color);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #d97706;
+            transform: translateY(-2px);
+        }
+
+        .category-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .category-badge.veg {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success-color);
+        }
+
+        .category-badge.non-veg {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger-color);
+        }
+
+        .category-badge.drinks {
+            background: rgba(37, 99, 235, 0.2);
+            color: var(--primary-color);
+        }
+
+        .billing-layout {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        .billing-menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .billing-menu-item {
+            background: var(--bg-dark);
+            border-radius: 8px;
+            padding: 16px;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .billing-menu-item:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .billing-menu-item h5 {
+            font-size: 16px;
+            margin-bottom: 4px;
+            color: var(--text-light);
+        }
+
+        .billing-menu-item .price {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .cart-items {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-bottom: 16px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid var(--border-color);
+            gap: 12px;
+        }
+
+        .cart-item-info {
+            flex: 1;
+        }
+
+        .cart-item-info h5 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: var(--text-light);
+        }
+
+        .cart-item-info .price {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .quantity-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .quantity-controls button {
+            width: 28px;
+            height: 28px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-dark);
+            color: var(--text-light);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+        }
+
+        .quantity-controls button:hover {
+            background: var(--primary-color);
+            border-color: var(--primary-color);
+        }
+
+        .quantity-controls span {
+            font-weight: 600;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        .cart-item-total {
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .cart-summary {
+            border-top: 2px solid var(--border-color);
+            padding-top: 16px;
+            margin-bottom: 16px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .summary-row.total {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 2px solid var(--border-color);
+        }
+
+        .cart-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .cart-actions .btn {
+            flex: 1;
+        }
+
+        /* Mobile Header */
+        .mobile-header {
+            display: none;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 16px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 2000;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .mobile-header-left,
+        .mobile-header-right {
+            flex: 1;
+        }
+
+        .mobile-header-center {
+            flex: 2;
+            text-align: center;
+        }
+
+        .mobile-logo {
+            font-size: 32px;
+            margin-bottom: 4px;
+        }
+
+        .mobile-header h2 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-light);
+        }
+
+        .mobile-logout {
+            background: none;
+            border: none;
+            color: var(--danger-color);
+            font-size: 20px;
+            cursor: pointer;
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Mobile Bottom Navigation */
+        .mobile-bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            z-index: 2000;
+            padding: 8px 0;
+        }
+
+        .mobile-nav-items {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        .mobile-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-muted);
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            flex: 1;
+            max-width: 100px;
+        }
+
+        .mobile-nav-item.active {
+            color: var(--primary-color);
+            background: rgba(37, 99, 235, 0.1);
+        }
+
+        .mobile-nav-item .icon {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .mobile-nav-item span {
+            font-size: 11px;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        /* Mobile Content Padding */
+        .mobile-content-padding {
+            display: none;
+        }
+
+        @media (max-width: 1024px) {
+            .billing-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            /* Hide desktop sidebar */
+            .sidebar {
+                transform: translateX(-100%);
+                width: 280px;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding-top: 60px;
+                padding-bottom: 70px;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .billing-menu-grid {
+                grid-template-columns: 1fr;
+            }
+
+            /* Show mobile header */
+            .mobile-header {
+                display: flex;
+            }
+
+            /* Show mobile bottom nav */
+            .mobile-bottom-nav {
+                display: block;
+            }
+
+            /* Hide desktop top bar */
+            .top-bar {
+                display: none;
+            }
+
+            /* Adjust content padding for mobile */
+            .content {
+                padding: 16px;
+            }
+
+            .card {
+                padding: 16px;
+                margin-bottom: 16px;
+            }
+
+            .mobile-content-padding {
+                display: block;
+                height: 60px;
+            }
+
+            .mobile-content-padding-bottom {
+                display: block;
+                height: 70px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .cart-actions {
+                flex-direction: column;
+            }
+
+            .billing-menu-item {
+                padding: 12px;
+            }
+
+            .mobile-nav-item span {
+                font-size: 10px;
+            }
+
+            .mobile-logo {
+                font-size: 28px;
+            }
+
+            .mobile-header h2 {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Mobile Header -->
+    <header class="mobile-header">
+        <div class="mobile-header-left">
+            <button class="menu-toggle" id="mobileMenuToggle">☰</button>
+        </div>
+        <div class="mobile-header-center">
+            <div class="mobile-logo">🍽️</div>
+            <h2>RestoBill</h2>
+        </div>
+        <div class="mobile-header-right">
+            <a href="index.html" class="mobile-logout" title="Logout">
+                🚪
+            </a>
+        </div>
+    </header>
+
+    <div class="app-container">
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">🍽️</div>
+                <h2>RestoBill</h2>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <span class="icon">📊</span>
+                    <span>Dashboard</span>
+                </a>
+                <a href="menu.html" class="nav-item">
+                    <span class="icon">🍔</span>
+                    <span>Menu Management</span>
+                </a>
+                <a href="billing.html" class="nav-item active">
+                    <span class="icon">🧾</span>
+                    <span>Order & Billing</span>
+                </a>
+                <a href="index.html" class="nav-item logout">
+                    <span class="icon">🚪</span>
+                    <span>Logout</span>
+                </a>
+            </nav>
+        </aside>
+        
+        <main class="main-content">
+            <header class="top-bar">
+                <button class="menu-toggle" id="menuToggle">☰</button>
+                <h1>Order & Billing</h1>
+                <div class="user-info">
+                    <span>Welcome, Admin</span>
+                </div>
+            </header>
+            
+            <div class="content">
+                <div class="mobile-content-padding"></div>
+                <div class="billing-layout">
+                    <div class="menu-section">
+                        <div class="card">
+                            <h3 class="card-title">Menu Items</h3>
+                            <div class="search-box">
+                                <input type="text" id="searchBillingMenu" placeholder="Search items...">
+                            </div>
+                            <div class="billing-menu-grid" id="billingMenuGrid"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="cart-section">
+                        <div class="card">
+                            <h3 class="card-title">Current Order</h3>
+                            <div class="cart-items" id="cartItems">
+                                <p class="empty-state">No items added yet</p>
+                            </div>
+                            
+                            <div class="cart-summary">
+                                <div class="summary-row">
+                                    <span>Subtotal:</span>
+                                    <span id="subtotal">Rs 0.00</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Tax (5%):</span>
+                                    <span id="tax">Rs 0.00</span>
+                                </div>
+                                <div class="summary-row total">
+                                    <span>Grand Total:</span>
+                                    <span id="grandTotal">Rs 0.00</span>
+                                </div>
+                            </div>
+                            
+                            <div class="cart-actions">
+                                <button class="btn btn-secondary" id="clearCart">Clear</button>
+                                <button class="btn btn-warning" id="savePending">Save Pending</button>
+                                <button class="btn btn-primary" id="generateBill">Generate Bill</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mobile-content-padding-bottom"></div>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav">
+        <div class="mobile-nav-items">
+            <a href="dashboard.html" class="mobile-nav-item">
+                <span class="icon">📊</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="menu.html" class="mobile-nav-item">
+                <span class="icon">🍔</span>
+                <span>Menu</span>
+            </a>
+            <a href="billing.html" class="mobile-nav-item active">
+                <span class="icon">🧾</span>
+                <span>Billing</span>
+            </a>
+        </div>
+    </nav>
+    
+    <script>
+        // Check if user is logged in (for mobile)
+        function checkMobileLogin() {
+            if (window.innerWidth <= 768) {
+                const currentUser = localStorage.getItem("currentUser");
+                if (!currentUser) {
+                    window.location.href = "login.html";
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        // Run check on page load
+        if (!checkMobileLogin()) {
+            // Redirect to login if not logged in on mobile
+            // The redirect happens in the checkMobileLogin function
+        }
+
+        // Initialize menu items with sample data
+        let menuItems = JSON.parse(localStorage.getItem("menuItems")) || [
+            { id: 1, name: "Margherita Pizza", category: "veg", price: 299 },
+            { id: 2, name: "Chicken Burger", category: "non-veg", price: 199 },
+            { id: 3, name: "Paneer Tikka", category: "veg", price: 249 },
+            { id: 4, name: "Grilled Chicken", category: "non-veg", price: 349 },
+            { id: 5, name: "Coke", category: "drinks", price: 50 },
+            { id: 6, name: "Fresh Lime Soda", category: "drinks", price: 60 },
+            { id: 7, name: "Veg Biryani", category: "veg", price: 220 },
+            { id: 8, name: "Butter Chicken", category: "non-veg", price: 380 },
+        ];
+
+        let cart = JSON.parse(localStorage.getItem("cart")) || [];
+        const orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem("menuItems", JSON.stringify(menuItems));
+            localStorage.setItem("cart", JSON.stringify(cart));
+            localStorage.setItem("orders", JSON.stringify(orders));
+        }
+
+        // Sidebar Toggle for both desktop and mobile
+        const menuToggle = document.getElementById("menuToggle");
+        const mobileMenuToggle = document.getElementById("mobileMenuToggle");
+        const sidebar = document.getElementById("sidebar");
+
+        if (menuToggle) {
+            menuToggle.addEventListener("click", () => {
+                sidebar.classList.toggle("active");
+            });
+        }
+
+        if (mobileMenuToggle) {
+            mobileMenuToggle.addEventListener("click", () => {
+                sidebar.classList.toggle("active");
+            });
+        }
+
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', (event) => {
+            if (window.innerWidth <= 768) {
+                const isClickInsideSidebar = sidebar.contains(event.target);
+                const isClickOnMobileToggle = mobileMenuToggle.contains(event.target);
+                const isClickOnDesktopToggle = menuToggle.contains(event.target);
+                
+                if (!isClickInsideSidebar && !isClickOnMobileToggle && !isClickOnDesktopToggle && sidebar.classList.contains('active')) {
+                    sidebar.classList.remove('active');
+                }
+            }
+        });
+
+        // Billing Page Functions
+        displayBillingMenu();
+        updateCart();
+
+        document.getElementById("searchBillingMenu").addEventListener("input", (e) => {
+            displayBillingMenu(e.target.value);
+        });
+
+        document.getElementById("clearCart").addEventListener("click", () => {
+            if (confirm("Clear all items from cart?")) {
+                cart = [];
+                saveData();
+                updateCart();
+            }
+        });
+
+        document.getElementById("savePending").addEventListener("click", savePendingOrder);
+        document.getElementById("generateBill").addEventListener("click", generateBill);
+
+        function displayBillingMenu(searchTerm = "") {
+            const filtered = menuItems.filter((item) => 
+                item.name.toLowerCase().includes(searchTerm.toLowerCase())
+            );
+
+            const menuGrid = document.getElementById("billingMenuGrid");
+            if (filtered.length === 0) {
+                menuGrid.innerHTML = '<p class="empty-state" style="grid-column: 1/-1;">No items found</p>';
+            } else {
+                menuGrid.innerHTML = filtered
+                    .map(
+                        (item) => `
+                            <div class="billing-menu-item" onclick="addToCart(${item.id})">
+                                <span class="category-badge ${item.category}">${item.category}</span>
+                                <h5>${item.name}</h5>
+                                <div class="price">Rs ${item.price}</div>
+                            </div>
+                        `
+                    )
+                    .join("");
+            }
+        }
+
+        function addToCart(itemId) {
+            const item = menuItems.find((i) => i.id === itemId);
+            const cartItem = cart.find((c) => c.id === itemId);
+
+            if (cartItem) {
+                cartItem.quantity++;
+            } else {
+                cart.push({
+                    id: item.id,
+                    name: item.name,
+                    category: item.category,
+                    price: item.price,
+                    quantity: 1,
+                });
+            }
+
+            saveData();
+            updateCart();
+        }
+
+        function updateCart() {
+            const cartItemsDiv = document.getElementById("cartItems");
+
+            if (cart.length === 0) {
+                cartItemsDiv.innerHTML = '<p class="empty-state">No items added yet</p>';
+            } else {
+                cartItemsDiv.innerHTML = cart
+                    .map(
+                        (item) => `
+                            <div class="cart-item">
+                                <div class="cart-item-info">
+                                    <h5>${item.name}</h5>
+                                    <span class="price">Rs ${item.price} each</span>
+                                </div>
+                                <div class="quantity-controls">
+                                    <button onclick="decreaseQuantity(${item.id})">−</button>
+                                    <span>${item.quantity}</span>
+                                    <button onclick="increaseQuantity(${item.id})">+</button>
+                                </div>
+                                <div class="cart-item-total">Rs ${(item.price * item.quantity).toFixed(2)}</div>
+                            </div>
+                        `
+                    )
+                    .join("");
+            }
+
+            const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+            const tax = subtotal * 0.05;
+            const grandTotal = subtotal + tax;
+
+            document.getElementById("subtotal").textContent = `Rs ${subtotal.toFixed(2)}`;
+            document.getElementById("tax").textContent = `Rs ${tax.toFixed(2)}`;
+            document.getElementById("grandTotal").textContent = `Rs ${grandTotal.toFixed(2)}`;
+        }
+
+        function increaseQuantity(itemId) {
+            const cartItem = cart.find((c) => c.id === itemId);
+            cartItem.quantity++;
+            saveData();
+            updateCart();
+        }
+
+        function decreaseQuantity(itemId) {
+            const cartItem = cart.find((c) => c.id === itemId);
+            if (cartItem.quantity > 1) {
+                cartItem.quantity--;
+            } else {
+                cart = cart.filter((c) => c.id !== itemId);
+            }
+            saveData();
+            updateCart();
+        }
+
+        function generateBill() {
+            if (cart.length === 0) {
+                alert("Please add items to cart first");
+                return;
+            }
+
+            const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+            const tax = subtotal * 0.05;
+            const grandTotal = subtotal + tax;
+
+            const order = {
+                id: orders.length > 0 ? Math.max(...orders.map((o) => o.id)) + 1 : 1001,
+                date: new Date().toLocaleString(),
+                items: [...cart],
+                subtotal,
+                tax,
+                total: grandTotal,
+                status: "completed",
+            };
+
+            orders.push(order);
+            localStorage.setItem("currentInvoice", JSON.stringify(order));
+            cart = [];
+            saveData();
+
+            window.location.href = "invoice.html";
+        }
+
+        function savePendingOrder() {
+            if (cart.length === 0) {
+                alert("Please add items to cart first");
+                return;
+            }
+
+            const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+            const tax = subtotal * 0.05;
+            const grandTotal = subtotal + tax;
+
+            const order = {
+                id: orders.length > 0 ? Math.max(...orders.map((o) => o.id)) + 1 : 1001,
+                date: new Date().toLocaleString(),
+                items: [...cart],
+                subtotal,
+                tax,
+                total: grandTotal,
+                status: "pending",
+            };
+
+            orders.push(order);
+            cart = [];
+            saveData();
+
+            alert("Order saved as pending!");
+            window.location.href = "dashboard.html";
+        }
+
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768) {
+                // On desktop, ensure sidebar is visible
+                sidebar.classList.remove('active');
+            } else {
+                // On mobile, ensure sidebar is hidden by default
+                sidebar.classList.remove('active');
+            }
+        });
+    </script>
+</body>
+</html>

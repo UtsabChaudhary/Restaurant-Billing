@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Invoice - Restaurant Billing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1e40af;
+            --secondary-color: #64748b;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-light: #f8fafc;
+            --text-light: #f1f5f9;
+            --text-dark: #1e293b;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: "Inter", sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        .invoice-container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .invoice-actions {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 24px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #475569;
+            transform: translateY(-2px);
+        }
+
+        .invoice {
+            background: white;
+            border-radius: 12px;
+            padding: 48px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 48px;
+            padding-bottom: 24px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .restaurant-info {
+            text-align: left;
+        }
+
+        .logo-large {
+            font-size: 64px;
+            margin-bottom: 12px;
+        }
+
+        .restaurant-info h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text-dark);
+        }
+
+        .restaurant-info p {
+            font-size: 14px;
+            color: var(--secondary-color);
+            margin-bottom: 4px;
+        }
+
+        .invoice-info {
+            text-align: right;
+        }
+
+        .invoice-info h2 {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 12px;
+        }
+
+        .invoice-info p {
+            font-size: 14px;
+            color: var(--secondary-color);
+            margin-bottom: 4px;
+        }
+
+        .invoice-table {
+            width: 100%;
+            margin-bottom: 32px;
+            border-collapse: collapse;
+        }
+
+        .invoice-table thead {
+            background: var(--bg-light);
+        }
+
+        .invoice-table th {
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-dark);
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .invoice-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            color: var(--text-dark);
+        }
+
+        .invoice-summary {
+            max-width: 300px;
+            margin-left: auto;
+            margin-bottom: 32px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .summary-row.total {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 2px solid #e2e8f0;
+        }
+
+        .invoice-footer {
+            text-align: center;
+            padding-top: 32px;
+            border-top: 2px solid #e2e8f0;
+            color: var(--secondary-color);
+        }
+
+        .invoice-footer p {
+            margin-bottom: 8px;
+        }
+
+        .category-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .category-badge.veg {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success-color);
+        }
+
+        .category-badge.non-veg {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger-color);
+        }
+
+        .category-badge.drinks {
+            background: rgba(37, 99, 235, 0.2);
+            color: var(--primary-color);
+        }
+
+        /* Mobile Header */
+        .mobile-header {
+            display: none;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 16px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 2000;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .mobile-header-left,
+        .mobile-header-right {
+            flex: 1;
+        }
+
+        .mobile-header-center {
+            flex: 2;
+            text-align: center;
+        }
+
+        .mobile-logo {
+            font-size: 32px;
+            margin-bottom: 4px;
+        }
+
+        .mobile-header h2 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text-light);
+        }
+
+        .mobile-logout {
+            background: none;
+            border: none;
+            color: var(--danger-color);
+            font-size: 20px;
+            cursor: pointer;
+            padding: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Mobile Bottom Navigation */
+        .mobile-bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-card);
+            border-top: 1px solid var(--border-color);
+            z-index: 2000;
+            padding: 8px 0;
+        }
+
+        .mobile-nav-items {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        .mobile-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: var(--text-muted);
+            padding: 8px 12px;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            flex: 1;
+            max-width: 100px;
+        }
+
+        .mobile-nav-item.active {
+            color: var(--primary-color);
+            background: rgba(37, 99, 235, 0.1);
+        }
+
+        .mobile-nav-item .icon {
+            font-size: 20px;
+            margin-bottom: 4px;
+        }
+
+        .mobile-nav-item span {
+            font-size: 11px;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        /* Mobile Content Padding */
+        .mobile-content-padding {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 16px;
+                padding-top: 80px;
+                padding-bottom: 80px;
+                background: white;
+            }
+
+            .invoice {
+                padding: 24px;
+                box-shadow: none;
+            }
+
+            .invoice-header {
+                flex-direction: column;
+                gap: 24px;
+                margin-bottom: 32px;
+            }
+
+            .invoice-info {
+                text-align: left;
+            }
+
+            .logo-large {
+                font-size: 48px;
+            }
+
+            .restaurant-info h1 {
+                font-size: 24px;
+            }
+
+            .invoice-info h2 {
+                font-size: 28px;
+            }
+
+            .invoice-table {
+                font-size: 14px;
+            }
+
+            .invoice-table th,
+            .invoice-table td {
+                padding: 8px;
+            }
+
+            .invoice-summary {
+                max-width: 100%;
+            }
+
+            /* Show mobile header */
+            .mobile-header {
+                display: flex;
+                background: white;
+                border-bottom: 2px solid #e2e8f0;
+            }
+
+            .mobile-header h2 {
+                color: var(--text-dark);
+            }
+
+            /* Show mobile bottom nav */
+            .mobile-bottom-nav {
+                display: block;
+                background: white;
+                border-top: 2px solid #e2e8f0;
+            }
+
+            .mobile-nav-item {
+                color: var(--text-dark);
+            }
+
+            .mobile-content-padding {
+                display: block;
+                height: 60px;
+            }
+
+            .mobile-content-padding-bottom {
+                display: block;
+                height: 70px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .invoice {
+                padding: 16px;
+            }
+
+            .invoice-table {
+                display: block;
+                overflow-x: auto;
+            }
+
+            .mobile-nav-item span {
+                font-size: 10px;
+            }
+
+            .mobile-logo {
+                font-size: 28px;
+            }
+
+            .mobile-header h2 {
+                font-size: 14px;
+            }
+
+            .invoice-actions {
+                flex-direction: column;
+                gap: 12px;
+            }
+
+            .invoice-actions .btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+
+            .invoice {
+                box-shadow: none;
+                padding: 0;
+            }
+
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .mobile-header,
+            .mobile-bottom-nav,
+            .mobile-content-padding,
+            .mobile-content-padding-bottom {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="invoice-page">
+    <!-- Mobile Header -->
+    <header class="mobile-header no-print">
+        <div class="mobile-header-left">
+            <a href="billing.html" class="btn btn-secondary" style="padding: 8px 12px; font-size: 12px;">← Back</a>
+        </div>
+        <div class="mobile-header-center">
+            <div class="mobile-logo">🍽️</div>
+            <h2>Invoice</h2>
+        </div>
+        <div class="mobile-header-right">
+            <button class="btn btn-primary" onclick="window.print()" style="padding: 8px 12px; font-size: 12px;">🖨️ Print</button>
+        </div>
+    </header>
+
+    <div class="invoice-container">
+        <div class="invoice-actions no-print">
+            <a href="billing.html" class="btn btn-secondary">← Back to Billing</a>
+            <button class="btn btn-primary" onclick="window.print()">🖨️ Print Invoice</button>
+        </div>
+        
+        <div class="mobile-content-padding no-print"></div>
+        
+        <div class="invoice" id="invoice">
+            <div class="invoice-header">
+                <div class="restaurant-info">
+                    <div class="logo-large">🍽️</div>
+                    <h1>SFC Restaurant</h1>
+                    <p>foodmart SFC, Nepalgunj</p>
+                    <p>Phone: +977 9876543210</p>
+                    <p>Email: sfcrestaurant@gmail.com</p>
+                </div>
+                <div class="invoice-info">
+                    <h2>INVOICE</h2>
+                    <p><strong>Order ID:</strong> <span id="invoiceOrderId"></span></p>
+                    <p><strong>Date:</strong> <span id="invoiceDate"></span></p>
+                    <p><strong>Time:</strong> <span id="invoiceTime"></span></p>
+                </div>
+            </div>
+            
+            <table class="invoice-table">
+                <thead>
+                    <tr>
+                        <th>Item</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Qty</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody id="invoiceItems"></tbody>
+            </table>
+            
+            <div class="invoice-summary">
+                <div class="summary-row">
+                    <span>Subtotal:</span>
+                    <span id="invoiceSubtotal">Rs 0.00</span>
+                </div>
+                <div class="summary-row">
+                    <span>Tax (5%):</span>
+                    <span id="invoiceTax">Rs 0.00</span>
+                </div>
+                <div class="summary-row total">
+                    <span>Grand Total:</span>
+                    <span id="invoiceGrandTotal">Rs 0.00</span>
+                </div>
+            </div>
+            
+            <div class="invoice-footer">
+                <p>Thank you for dining with us!</p>
+                <p>Please visit again 🍽️</p>
+            </div>
+        </div>
+        
+        <div class="mobile-content-padding-bottom no-print"></div>
+    </div>
+    
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav no-print">
+        <div class="mobile-nav-items">
+            <a href="dashboard.html" class="mobile-nav-item">
+                <span class="icon">📊</span>
+                <span>Dashboard</span>
+            </a>
+            <a href="menu.html" class="mobile-nav-item">
+                <span class="icon">🍔</span>
+                <span>Menu</span>
+            </a>
+            <a href="billing.html" class="mobile-nav-item active">
+                <span class="icon">🧾</span>
+                <span>Billing</span>
+            </a>
+        </div>
+    </nav>
+    
+    <script>
+        // Check if user is logged in (for mobile)
+        function checkMobileLogin() {
+            if (window.innerWidth <= 768) {
+                const currentUser = localStorage.getItem("currentUser");
+                if (!currentUser) {
+                    window.location.href = "login.html";
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        // Run check on page load
+        if (!checkMobileLogin()) {
+            // Redirect to login if not logged in on mobile
+        }
+
+        // Invoice functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const invoice = JSON.parse(localStorage.getItem("currentInvoice"));
+
+            if (invoice) {
+                document.getElementById("invoiceOrderId").textContent = `#${invoice.id}`;
+                document.getElementById("invoiceDate").textContent = new Date().toLocaleDateString();
+                document.getElementById("invoiceTime").textContent = new Date().toLocaleTimeString();
+
+                document.getElementById("invoiceItems").innerHTML = invoice.items
+                    .map(
+                        (item) => `
+                            <tr>
+                                <td>${item.name}</td>
+                                <td><span class="category-badge ${item.category}">${item.category}</span></td>
+                                <td>Rs ${item.price.toFixed(2)}</td>
+                                <td>${item.quantity}</td>
+                                <td>Rs ${(item.price * item.quantity).toFixed(2)}</td>
+                            </tr>
+                        `
+                    )
+                    .join("");
+
+                document.getElementById("invoiceSubtotal").textContent = `Rs ${invoice.subtotal.toFixed(2)}`;
+                document.getElementById("invoiceTax").textContent = `Rs ${invoice.tax.toFixed(2)}`;
+                document.getElementById("invoiceGrandTotal").textContent = `Rs ${invoice.total.toFixed(2)}`;
+            } else {
+                // If no invoice data, redirect to billing
+                window.location.href = "billing.html";
+            }
+        });
+    </script>
+</body>
+</html>

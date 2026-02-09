@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Restaurant Billing - Register</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #2563eb;
+            --primary-dark: #1e40af;
+            --secondary-color: #64748b;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-light: #f8fafc;
+            --text-light: #f1f5f9;
+            --text-dark: #1e293b;
+            --text-muted: #94a3b8;
+            --border-color: #334155;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        body {
+            font-family: "Inter", sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+
+        /* Login Page */
+        .login-page {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--bg-dark) 0%, #1e3a5f 100%);
+            padding: 20px;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 420px;
+        }
+
+        .login-card {
+            background: var(--bg-card);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 32px;
+        }
+
+        .logo {
+            font-size: 64px;
+            margin-bottom: 16px;
+        }
+
+        .login-header h1 {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--text-light);
+        }
+
+        .login-header p {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-light);
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            background: var(--bg-dark);
+            color: var(--text-light);
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-login {
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        /* Mobile Header for Register */
+        .mobile-login-header {
+            display: none;
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 12px 16px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mobile-login-logo {
+            font-size: 32px;
+            margin-right: 12px;
+        }
+
+        .mobile-login-header h2 {
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-light);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .login-page {
+                padding-top: 80px;
+                padding-bottom: 40px;
+                align-items: flex-start;
+            }
+
+            .login-card {
+                padding: 30px 20px;
+            }
+
+            .logo {
+                display: none;
+            }
+
+            .login-header h1 {
+                font-size: 24px;
+            }
+
+            .mobile-login-header {
+                display: flex;
+            }
+
+            .login-header p {
+                font-size: 13px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 15px;
+            }
+            
+            .login-card {
+                padding: 25px 15px;
+            }
+            
+            .logo {
+                font-size: 48px;
+            }
+
+            .login-header h1 {
+                font-size: 22px;
+            }
+
+            .mobile-login-logo {
+                font-size: 28px;
+            }
+
+            .mobile-login-header h2 {
+                font-size: 16px;
+            }
+
+            .form-group input {
+                padding: 10px 14px;
+                font-size: 13px;
+            }
+
+            .btn-login {
+                padding: 10px 20px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body class="login-page">
+    <!-- Mobile Header -->
+    <header class="mobile-login-header">
+        <div class="mobile-login-logo">🍽️</div>
+        <h2>Create Account</h2>
+    </header>
+
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="logo">🍽️</div>
+                <h1>Create Account</h1>
+                <p>Register for Restaurant Billing System</p>
+            </div>
+            <form class="login-form" id="registerForm">
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" placeholder="Enter your full name" required>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" placeholder="Enter your email" required>
+                </div>
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" placeholder="Choose a username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Create a password" required minlength="6">
+                </div>
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <input type="password" id="confirmPassword" placeholder="Confirm your password" required minlength="6">
+                </div>
+                <button type="submit" class="btn btn-primary btn-login">Register</button>
+                <div style="text-align: center; margin-top: 16px;">
+                    <p style="color: var(--text-muted); font-size: 14px;">
+                        Already have an account? 
+                        <a href="index.html" style="color: var(--primary-color); text-decoration: none; font-weight: 600;">Login here</a>
+                    </p>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Registration Page Functionality
+        if (document.getElementById("registerForm")) {
+            document.getElementById("registerForm").addEventListener("submit", (e) => {
+                e.preventDefault();
+
+                const fullName = document.getElementById("fullName").value;
+                const email = document.getElementById("email").value;
+                const username = document.getElementById("username").value;
+                const password = document.getElementById("password").value;
+                const confirmPassword = document.getElementById("confirmPassword").value;
+
+                // Validate passwords match
+                if (password !== confirmPassword) {
+                    alert("Passwords do not match!");
+                    return;
+                }
+
+                // Validate password length
+                if (password.length < 6) {
+                    alert("Password must be at least 6 characters long!");
+                    return;
+                }
+
+                // Get existing users or initialize empty array
+                const users = JSON.parse(localStorage.getItem("users")) || [];
+
+                // Check if username already exists
+                if (users.some((user) => user.username === username)) {
+                    alert("Username already exists! Please choose a different username.");
+                    return;
+                }
+
+                // Check if email already exists
+                if (users.some((user) => user.email === email)) {
+                    alert("Email already registered! Please use a different email.");
+                    return;
+                }
+
+                // Create new user
+                const newUser = {
+                    id: users.length > 0 ? Math.max(...users.map((u) => u.id)) + 1 : 1,
+                    fullName,
+                    email,
+                    username,
+                    password,
+                    createdAt: new Date().toISOString(),
+                };
+
+                // Save user
+                users.push(newUser);
+                localStorage.setItem("users", JSON.stringify(users));
+
+                alert("Registration successful! Please login with your credentials.");
+                window.location.href = "login.html";
+            });
+        }
+
+        // Form validation on input
+        document.addEventListener('DOMContentLoaded', function() {
+            const password = document.getElementById('password');
+            const confirmPassword = document.getElementById('confirmPassword');
+            
+            function validatePasswords() {
+                if (password.value !== confirmPassword.value && confirmPassword.value !== '') {
+                    confirmPassword.style.borderColor = 'var(--danger-color)';
+                    confirmPassword.style.boxShadow = '0 0 0 3px rgba(239, 68, 68, 0.1)';
+                } else {
+                    confirmPassword.style.borderColor = 'var(--border-color)';
+                    confirmPassword.style.boxShadow = 'none';
+                }
+            }
+            
+            password.addEventListener('input', validatePasswords);
+            confirmPassword.addEventListener('input', validatePasswords);
+        });
+    </script>
+</body>
+</html>
